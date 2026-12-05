@@ -1,0 +1,33 @@
+# Plant Insights configuration. Relative paths are resolved from this file's folder.
+model:
+  name: qwen2.5:3b          # any Ollama model that supports tool calling
+  host: http://localhost:11434
+  temperature: 0.0
+  num_ctx: 8192             # large enough that the KPI JSON is not truncated
+  timeout_seconds: 180
+
+data:
+  db_path: data/plant_insights.db   # point this at your own DB with the same schema
+  auto_generate: true               # create synthetic data if the DB is missing
+  seed: 42
+  end_month: "2025-12"
+  months: 12
+
+kpi:
+  standard_material_kg_per_unit: 2.0
+  # Composite score (0-100). Weights must sum to 1.
+  weights:
+    attainment: 0.5
+    efficiency: 0.3
+    availability: 0.2
+  # Fixed scales, so a plant's score does not move just because another plant changed.
+  attainment_floor_pct: 70      # scores 0 at or below
+  attainment_ceiling_pct: 105   # scores full at or above
+  efficiency_floor_pct: 75
+  efficiency_ceiling_pct: 98
+  downtime_max_pct: 15          # availability scores 0 at or above
+
+assistant:
+  max_tool_rounds: 3
+  max_retries: 1                # retries after an answer fails number verification
+  history_turns: 3
