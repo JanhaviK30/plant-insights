@@ -1,0 +1,16 @@
+# question -> the tool the model should pick, plus the arguments that must be right
+- {q: "Compare Plant Alpha and Plant Delta", tool: compare_plants, args: {plants: [Plant Alpha, Plant Delta]}}
+- {q: "How does Bravo stack up against Echo?", tool: compare_plants, args: {plants: [Plant Bravo, Plant Echo]}}
+- {q: "Compare Charlie and Delta in 2025-Q4", tool: compare_plants, args: {plants: [Plant Charlie, Plant Delta], period: 2025-Q4}}
+- {q: "Is Plant Charlie's target attainment getting worse over time?", tool: get_trend, args: {plant: Plant Charlie, metric: attainment_pct}}
+- {q: "Show the downtime trend for Plant Echo", tool: get_trend, args: {plant: Plant Echo, metric: downtime_pct}}
+- {q: "How has Bravo's composite score changed over the last 6 months?", tool: get_trend, args: {plant: Plant Bravo, metric: composite_score, months: 6}}
+- {q: "Monthly material efficiency for Plant Delta", tool: get_trend, args: {plant: Plant Delta, metric: material_efficiency_pct}}
+- {q: "Which plant has the most downtime?", tool: top_n_plants, args: {metric: downtime_pct, order: worst}}
+- {q: "Top 3 plants by composite score", tool: top_n_plants, args: {metric: composite_score, n: 3}}
+- {q: "Which two plants waste the most material?", tool: top_n_plants, args: {metric: material_efficiency_pct, n: 2, order: worst}}
+- {q: "Who produced the most units in 2025-12?", tool: top_n_plants, args: {metric: production_units, period: 2025-12}}
+- {q: "Worst plant on target attainment in 2025-Q3", tool: top_n_plants, args: {metric: attainment_pct, order: worst, period: 2025-Q3}}
+- {q: "How is Plant Alpha doing?", tool: get_plant_detail, args: {plant: Plant Alpha}}
+- {q: "Give me the details for Plant Echo in 2025-07", tool: get_plant_detail, args: {plant: Plant Echo, period: 2025-07}}
+- {q: "Where does Delta rank?", tool: get_plant_detail, args: {plant: Plant Delta}}
