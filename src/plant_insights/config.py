@@ -13,6 +13,7 @@ DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.yaml"
 
 @dataclass(frozen=True)
 class ModelConfig:
+    provider: str = "ollama"
     name: str = "qwen2.5:3b"
     host: str = "http://localhost:11434"
     temperature: float = 0.0
@@ -72,7 +73,8 @@ def load_config(path: str | os.PathLike | None = None) -> Config:
     """Read the YAML config.
 
     The path comes from the argument, then ``PLANT_INSIGHTS_CONFIG``, then the repo root.
-    ``OLLAMA_MODEL`` and ``OLLAMA_HOST`` override the model settings.
+    ``MODEL_PROVIDER`` selects a model provider. ``OLLAMA_MODEL`` and ``OLLAMA_HOST``
+    override Ollama settings; ``GEMINI_MODEL`` overrides the Gemini model.
     """
     path = Path(path or os.environ.get("PLANT_INSIGHTS_CONFIG") or DEFAULT_CONFIG_PATH).resolve()
     if not path.is_file():
@@ -80,9 +82,14 @@ def load_config(path: str | os.PathLike | None = None) -> Config:
     raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
     model = dict(raw.get("model") or {})
-    if os.environ.get("OLLAMA_MODEL"):
+    if os.environ.get("MODEL_PROVIDER"):
+        model["provider"] = os.environ["MODEL_PROVIDER"]
+    provider = model.get("provider", ModelConfig.provider)
+    if provider == "gemini" and os.environ.get("GEMINI_MODEL"):
+        model["name"] = os.environ["GEMINI_MODEL"]
+    elif provider == "ollama" and os.environ.get("OLLAMA_MODEL"):
         model["name"] = os.environ["OLLAMA_MODEL"]
-    if os.environ.get("OLLAMA_HOST"):
+    if provider == "ollama" and os.environ.get("OLLAMA_HOST"):
         model["host"] = os.environ["OLLAMA_HOST"]
 
     data = dict(raw.get("data") or {})

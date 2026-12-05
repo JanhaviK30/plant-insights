@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import streamlit as st
 
 from plant_insights import kpi
 from plant_insights.assistant import Answer, PlantAssistant
 from plant_insights.config import load_config
 from plant_insights.database import load_or_create
-from plant_insights.llm import OllamaModel
+from plant_insights.llm import create_model
 
 EXAMPLES = [
     "Which plant has the most downtime?",
@@ -19,9 +21,30 @@ EXAMPLES = [
 
 
 @st.cache_resource
-def load_resources():
+def load_resources(
+    provider: str | None = None,
+    model_name: str | None = None,
+    api_key: str | None = None,
+):
     config = load_config()
-    return config, load_or_create(config), OllamaModel(config.model)
+    if provider or model_name:
+        config = replace(
+            config,
+            model=replace(
+                config.model,
+                provider=provider or config.model.provider,
+                name=model_name or config.model.name,
+            ),
+        )
+    return config, load_or_create(config), create_model(config.model, api_key)
+
+
+def _streamlit_secret(name: str) -> str | None:
+    try:
+        value = st.secrets.get(name)
+    except FileNotFoundError:
+        return None
+    return str(value) if value else None
 
 
 def show_answer(answer: Answer) -> None:
@@ -75,9 +98,13 @@ def scorecard(config, daily) -> None:
 def main() -> None:
     st.set_page_config(page_title="Plant Insights", page_icon="🏭", layout="wide")
     st.title("🏭 Plant Insights")
-    st.caption("Synthetic data · local model · every number verified or built by code")
+    st.caption("Synthetic data · local or hosted model · every number verified or built by code")
 
-    config, daily, model = load_resources()
+    config, daily, model = load_resources(
+        provider=_streamlit_secret("MODEL_PROVIDER"),
+        model_name=_streamlit_secret("GEMINI_MODEL"),
+        api_key=_streamlit_secret("GEMINI_API_KEY"),
+    )
     sidebar(model)
 
     state = st.session_state

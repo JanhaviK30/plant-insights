@@ -1,6 +1,7 @@
 # Plant Insights configuration. Relative paths are resolved from this file's folder.
 model:
-  name: qwen2.5:3b          # any Ollama model that supports tool calling
+  provider: ollama           # ollama (local) or gemini (hosted API)
+  name: qwen2.5:3b           # provider model name; supports tool calling
   host: http://localhost:11434
   temperature: 0.0
   num_ctx: 8192             # large enough that the KPI JSON is not truncated

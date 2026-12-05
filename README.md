@@ -1,19 +1,21 @@
 # Plant Insights
 
-Ask questions about manufacturing performance in plain English, answered by a **small
-language model running locally**, where **code does all the arithmetic** and checks the
-model's numbers before you see them.
+Ask questions about manufacturing performance in plain English, answered by a **local or
+hosted language model**, where **code does all the arithmetic** and checks the model's
+numbers before you see them.
 
 - Synthetic daily data for 5 plants over 12 months in SQLite
 - KPI engine in pandas: target attainment, period-over-period change, material efficiency,
   downtime % and a composite score
-- Enterprise summary written by `qwen2.5:3b` through [Ollama](https://ollama.com)
+- Enterprise summary written by `qwen2.5:3b` through [Ollama](https://ollama.com) by default;
+  Gemini API is available for hosted deployments
 - Follow-up Q&A with tool calling: `compare_plants`, `get_trend`, `top_n_plants`,
   `get_plant_detail`
 - Number verification with retry and a deterministic fallback
 - Streamlit chat UI, CLI, tests, CI and a model evaluation script
 
-No cloud API is used.
+The default Ollama setup sends no prompts to a cloud model. If Gemini is selected, questions
+and the relevant KPI tool results are sent to Google's Gemini API.
 
 ## Why it is built this way
 
@@ -128,9 +130,26 @@ Seeded, so everyone gets the same rows. Each plant has a pattern to discover:
 
 ## Configuration
 
-`config.yaml` sets the model name and host, the database path, generator settings, KPI
-weights and retry limits. `OLLAMA_MODEL`, `OLLAMA_HOST` and `PLANT_INSIGHTS_CONFIG` override
-it from the environment.
+`config.yaml` sets the provider and model name, the database path, generator settings, KPI
+weights and retry limits. `MODEL_PROVIDER`, `GEMINI_MODEL`, `GEMINI_API_KEY`, `OLLAMA_MODEL`,
+`OLLAMA_HOST` and `PLANT_INSIGHTS_CONFIG` can configure the app through environment variables.
+
+### Deploying with Gemini on Streamlit Community Cloud
+
+The hosted app cannot reach Ollama on your laptop. To enable its chat, deploy the current
+code and add these entries under **Manage app → Settings → Secrets**. Get an API key from
+[Google AI Studio](https://aistudio.google.com/apikey); do not put it in GitHub or source
+files.
+
+```toml
+MODEL_PROVIDER = "gemini"
+GEMINI_MODEL = "gemini-4-hydrogen"
+GEMINI_API_KEY = "paste-your-key-here"
+```
+
+The Gemini API uses provider quotas and may incur charges. Check Google's current pricing
+and limits. The app keeps KPI arithmetic in Python, but sends the user's question and tool
+results to the selected model provider.
 
 To use your own data, set `data.db_path` to a SQLite file with this schema and set
 `auto_generate: false`:

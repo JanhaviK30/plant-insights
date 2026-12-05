@@ -20,6 +20,15 @@ def test_db_path_is_relative_to_config_and_env_overrides_model(temp_config, monk
     assert config.model.name == "other:1b"
 
 
+def test_gemini_provider_uses_gemini_model_override(temp_config, monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-test")
+    monkeypatch.delenv("OLLAMA_MODEL", raising=False)
+    config = load_config(temp_config)
+    assert config.model.provider == "gemini"
+    assert config.model.name == "gemini-test"
+
+
 def test_missing_config(tmp_path):
     with pytest.raises(FileNotFoundError):
         load_config(tmp_path / "nope.yaml")

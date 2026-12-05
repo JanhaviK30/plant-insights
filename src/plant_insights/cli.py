@@ -9,7 +9,7 @@ from . import kpi
 from .assistant import Answer, PlantAssistant
 from .config import load_config
 from .database import generate_daily_data, load_or_create, write_database
-from .llm import OllamaModel
+from .llm import create_model
 
 
 def _print_answer(answer: Answer, show_tools: bool = False) -> None:
@@ -52,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
-    assistant = PlantAssistant(daily, config, OllamaModel(config.model))
+    assistant = PlantAssistant(daily, config, create_model(config.model))
     if args.command == "summary":
         _print_answer(assistant.summarize())
     else:

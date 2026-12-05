@@ -1,7 +1,6 @@
-"""Measure the live model: tool choice, arguments, number verification and latency.
+"""Measure the configured live model: tool choice, arguments, number verification and latency.
 
-python evals/run_evals.py                 # model from config.yaml
-OLLAMA_MODEL=qwen2.5:7b python evals/run_evals.py
+python evals/run_evals.py  # provider and model from config.yaml/environment
 """
 
 from __future__ import annotations
@@ -17,7 +16,7 @@ from plant_insights import kpi
 from plant_insights.assistant import PlantAssistant
 from plant_insights.config import load_config
 from plant_insights.database import load_or_create
-from plant_insights.llm import OllamaModel
+from plant_insights.llm import create_model
 from plant_insights.tools import PlantTools
 
 HERE = Path(__file__).parent
@@ -46,7 +45,7 @@ def args_match(expected: dict, actual: dict, tools: PlantTools) -> bool:
 
 def main() -> int:
     config = load_config()
-    model = OllamaModel(config.model)
+    model = create_model(config.model)
     ready, message = model.status()
     if not ready:
         print(message, file=sys.stderr)

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "plant-insights"
 version = "1.0.0"
-description = "Manufacturing KPI analytics with a grounded, local small-language-model assistant"
+description = "Manufacturing KPI analytics with a grounded local or hosted language-model assistant"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -13,6 +13,7 @@ dependencies = [
     "numpy>=1.26",
     "PyYAML>=6.0",
     "ollama>=0.5",
+    "openai>=1.0",
     "httpx>=0.27",
     "streamlit>=1.50",
 ]

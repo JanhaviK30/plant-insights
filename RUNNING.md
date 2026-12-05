@@ -47,6 +47,30 @@ Try these questions:
 The number check does not catch every wrong comparison or direction. For important answers,
 check the **Data used** details rather than relying only on the model's wording.
 
+## Enable AI chat on Streamlit Community Cloud
+
+The default local model uses Ollama on this laptop. A Streamlit Cloud app cannot reach that
+local Ollama server. This project also supports Gemini:
+
+1. Get an API key from [Google AI Studio](https://aistudio.google.com/apikey).
+2. Update the connected GitHub repository with the current project files, including
+   `requirements.txt`.
+3. In Streamlit Community Cloud, open **Manage app → Settings → Secrets** and add:
+
+   ```toml
+   MODEL_PROVIDER = "gemini"
+   GEMINI_MODEL = "gemini-4-hydrogen"
+   GEMINI_API_KEY = "your-key"
+   ```
+
+4. Save the settings and let Streamlit restart the app. The sidebar should report that the
+   Gemini API key is configured. The first model request checks that the key and model can
+   actually be used.
+
+Never commit the API key to GitHub or paste it into chat. Gemini requests send the user's
+question and relevant KPI tool results to Google. Check current API quotas and pricing;
+free usage, if available for your account, may be limited.
+
 ## Command line
 
 Run these commands from the project folder. Use the project's Python directly; you do not
