@@ -1,0 +1,2 @@
+[console_scripts]
+plant-insights = plant_insights.cli:main
